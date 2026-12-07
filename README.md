@@ -49,10 +49,10 @@ npm run android:build -- --target aarch64 --target armv7
 # -> src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
 ```
 
-A chave fica em `~/.android-keys/` (`workhub-release.jks` + `workhub-keystore.properties` com a senha),
-fora do projeto e do git. O `scripts/patch-android.mjs` configura a assinatura no Gradle e copia
-`keystore.properties` para `src-tauri/gen/android/`. **Faça backup dessa pasta**: sem a mesma chave,
-o Android não aceita instalar uma atualização por cima da versão já instalada.
+A chave de assinatura e a senha ficam versionadas em `keys/` (repositório privado).
+O `scripts/patch-android.mjs` configura a assinatura no Gradle e copia `keys/keystore.properties`
+para `src-tauri/gen/android/`. **Não torne este repositório público**: quem tiver a chave e a senha
+pode assinar APKs aceitos como atualização do app.
 
 A cada nova versão, aumente `version` em `src-tauri/tauri.conf.json` (vira o `versionCode` do Android).
 

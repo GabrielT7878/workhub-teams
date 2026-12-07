@@ -70,9 +70,12 @@ if (!gradle.includes('signingConfigs {')) {
   fs.writeFileSync(gradlePath, gradle);
   console.log("✔ build.gradle.kts: assinatura de release configurada");
 }
-const keyProps = path.join(os.homedir(), ".android-keys/workhub-keystore.properties");
+// Prefere a chave versionada em keys/; senão usa a de ~/.android-keys.
+const repoProps = path.join(root, "keys/keystore.properties");
+const homeProps = path.join(os.homedir(), ".android-keys/workhub-keystore.properties");
 const genProps = path.join(root, "src-tauri/gen/android/keystore.properties");
-if (!fs.existsSync(genProps) && fs.existsSync(keyProps)) {
-  fs.copyFileSync(keyProps, genProps);
-  console.log("✔ keystore.properties copiado de ~/.android-keys");
+const source = fs.existsSync(repoProps) ? repoProps : fs.existsSync(homeProps) ? homeProps : null;
+if (source) {
+  fs.copyFileSync(source, genProps);
+  console.log("✔ keystore.properties copiado de", path.relative(root, source) || source);
 }

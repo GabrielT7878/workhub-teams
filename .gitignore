@@ -4,3 +4,7 @@ src-tauri/gen/schemas/
 *.keystore
 *.jks
 keystore.properties
+# A chave de assinatura fica versionada de propósito (repositório privado).
+!keys/
+!keys/workhub-release.jks
+!keys/keystore.properties
