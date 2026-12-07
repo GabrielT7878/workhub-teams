@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>WorkHub</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f5f5f5; --card:#fff; --text:#242424; --muted:#616161; --line:#e0e0e0; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#1f1f1f; --card:#2b2b2b; --text:#f2f2f2; --muted:#adadad; --line:#3d3d3d; } }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+      font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+    header { display:flex; align-items:center; gap:12px; margin:8px 0 28px; }
+    header img { width:44px; height:44px; border-radius:10px; }
+    h1 { font-size:22px; margin:0; }
+    header p { margin:0; color:var(--muted); font-size:14px; }
+    .grid { display:grid; gap:14px; }
+    a.card { display:flex; align-items:center; gap:16px; padding:18px; border-radius:16px; background:var(--card);
+      color:inherit; text-decoration:none; border:1px solid var(--line); -webkit-tap-highlight-color:transparent; }
+    a.card:active { transform:scale(.98); }
+    .icon { width:52px; height:52px; border-radius:14px; display:grid; place-items:center; color:#fff; font-weight:700; font-size:22px; flex:none; }
+    .teams { background:#5b5fc7; } .mail { background:#0f6cbd; } .cal { background:#0e7a0d; }
+    .card strong { display:block; font-size:18px; }
+    .card span { color:var(--muted); font-size:14px; }
+    .opts { margin-top:28px; padding:16px; border-radius:16px; background:var(--card); border:1px solid var(--line); }
+    label { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    input[type=checkbox] { width:22px; height:22px; accent-color:#0f6cbd; }
+    .tip { margin-top:20px; color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icon.png" alt="" />
+    <div>
+      <h1>WorkHub</h1>
+      <p>Teams e Outlook da sua empresa</p>
+    </div>
+  </header>
+
+  <main class="grid">
+    <a class="card" data-service="teams" href="https://teams.cloud.microsoft/">
+      <div class="icon teams">T</div>
+      <div><strong>Teams</strong><span>Chats, canais, reuniões e chamadas</span></div>
+    </a>
+    <a class="card" data-service="mail" href="https://outlook.cloud.microsoft/mail/">
+      <div class="icon mail">O</div>
+      <div><strong>E-mail</strong><span>Outlook: caixa de entrada corporativa</span></div>
+    </a>
+    <a class="card" data-service="calendar" href="https://outlook.cloud.microsoft/calendar/">
+      <div class="icon cal">A</div>
+      <div><strong>Agenda</strong><span>Outlook: compromissos e reuniões</span></div>
+    </a>
+  </main>
+
+  <section class="opts">
+    <label>Abrir direto no último serviço usado
+      <input type="checkbox" id="auto" />
+    </label>
+  </section>
+
+  <p class="tip">
+    No primeiro acesso, entre com sua conta corporativa (Microsoft 365). O login fica salvo no aparelho.
+    Use a aba lateral <b>⋮</b> para trocar entre Teams, E-mail e Agenda.
+  </p>
+
+  <script>
+    const auto = document.getElementById("auto");
+    auto.checked = localStorage.getItem("workhub-auto") === "1";
+    auto.addEventListener("change", () => localStorage.setItem("workhub-auto", auto.checked ? "1" : "0"));
+
+    document.querySelectorAll("a.card").forEach((a) =>
+      a.addEventListener("click", () => localStorage.setItem("workhub-last", a.dataset.service))
+    );
+
+    const cameHome = new URLSearchParams(location.search).has("home");
+    const last = localStorage.getItem("workhub-last");
+    if (auto.checked && last && !cameHome) {
+      const target = document.querySelector(`a.card[data-service="${last}"]`);
+      if (target) location.replace(target.href);
+    }
+  </script>
+</body>
+</html>

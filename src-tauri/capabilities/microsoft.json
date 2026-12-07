@@ -1,0 +1,23 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "microsoft-remote",
+  "description": "Permite que as páginas do Teams/Outlook abram links externos no navegador do sistema. Nada além disso.",
+  "windows": ["main"],
+  "remote": {
+    "urls": [
+      "https://teams.microsoft.com",
+      "https://teams.microsoft.com/*",
+      "https://teams.cloud.microsoft",
+      "https://teams.cloud.microsoft/*",
+      "https://*.office.com",
+      "https://*.office.com/*",
+      "https://*.office365.com",
+      "https://*.office365.com/*",
+      "https://*.cloud.microsoft",
+      "https://*.cloud.microsoft/*",
+      "https://*.sharepoint.com",
+      "https://*.sharepoint.com/*"
+    ]
+  },
+  "permissions": ["opener:allow-open-url", "opener:allow-default-urls"]
+}
