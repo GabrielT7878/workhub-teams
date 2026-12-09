@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="agenda_widget_bg">#F7FFFFFF</color>
+    <color name="agenda_widget_text">#242424</color>
+    <color name="agenda_widget_muted">#616161</color>
+    <color name="agenda_widget_accent">#0E7A0D</color>
+
+    <string name="agenda_widget_label">Agenda</string>
+    <string name="agenda_widget_title">Agenda</string>
+    <string name="agenda_widget_description">Próximos compromissos do seu calendário do Outlook</string>
+    <string name="agenda_widget_refresh">Atualizar</string>
+    <string name="agenda_widget_settings">Configurar</string>
+    <string name="agenda_widget_empty">Nenhum compromisso nos próximos 14 dias</string>
+    <string name="agenda_widget_not_configured">Toque na engrenagem e cole o link do calendário publicado do Outlook</string>
+    <string name="agenda_widget_tap_settings">Não configurado</string>
+    <string name="agenda_widget_syncing">Atualizando…</string>
+    <string name="agenda_widget_updated_at">Atualizado às %1$s</string>
+    <string name="agenda_widget_error_since">Sem atualizar desde %1$s</string>
+    <string name="agenda_widget_today">Hoje</string>
+    <string name="agenda_widget_tomorrow">Amanhã</string>
+    <string name="agenda_widget_all_day">Dia inteiro</string>
+    <string name="agenda_widget_now_until">Agora · até %1$s</string>
+
+    <string name="agenda_config_title">Agenda no widget</string>
+    <string name="agenda_config_help">Cole o link ICS do seu calendário publicado.\n\nNo Outlook web: Configurações → Calendário → Calendários compartilhados → Publicar um calendário. Escolha o calendário, a permissão \"Pode exibir todos os detalhes\" (ou \"títulos e locais\") e copie o link ICS.\n\nO link fica salvo só neste aparelho. Quem tiver o link consegue ver sua agenda.</string>
+    <string name="agenda_config_hint">https://outlook.office365.com/owa/calendar/…/calendar.ics</string>
+    <string name="agenda_config_invalid">Isso não parece um link. Cole o endereço que termina em .ics.</string>
+    <string name="agenda_config_testing">Testando o link…</string>
+    <string name="agenda_config_failed">Não deu para ler o calendário: %1$s</string>
+    <string name="agenda_config_save">Salvar</string>
+    <string name="agenda_config_cancel">Cancelar</string>
+</resources>

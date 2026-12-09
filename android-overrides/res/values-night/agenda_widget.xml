@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="agenda_widget_bg">#F22B2B2B</color>
+    <color name="agenda_widget_text">#F2F2F2</color>
+    <color name="agenda_widget_muted">#ADADAD</color>
+    <color name="agenda_widget_accent">#6CCB5F</color>
+</resources>

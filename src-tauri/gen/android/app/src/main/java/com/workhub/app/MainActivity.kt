@@ -11,7 +11,18 @@ import android.os.Build
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
 import android.os.Environment
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Typeface
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.WindowCompat
 import android.webkit.CookieManager
 import android.webkit.URLUtil
 import android.webkit.WebResourceRequest
@@ -41,12 +52,16 @@ import androidx.webkit.WebViewFeature
 
 class MainActivity : TauriActivity() {
 
+  private var mainWebView: WebView? = null
+
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    mainWebView = webView
 
     applyDesktopUserAgent(webView)
     installServiceWorkerClient(webView.settings.userAgentString)
     installSharePointDownloads(webView)
+    handleWidgetIntent(intent)
 
     // Mantém a página fora da barra de status, da barra de navegação e do teclado
     // (o Android 15+ força o modo edge-to-edge).
@@ -60,6 +75,7 @@ class MainActivity : TauriActivity() {
       WindowInsetsCompat.CONSUMED
     }
     ViewCompat.requestApplyInsets(content)
+    installTopBar(webView)
 
     // O login da Microsoft (e a renovação de token do Teams) usa cookies de terceiros.
     CookieManager.getInstance().apply {
@@ -383,6 +399,132 @@ class MainActivity : TauriActivity() {
       }.show()
   }
 
+  // ---------- Barra superior (Teams, E-mail e Agenda) ----------
+  // Nativa, acima da WebView: injetada na página, ficaria por cima do layout do Teams/Outlook.
+
+  private var topBar: View? = null
+  private var topBarTitle: TextView? = null
+  private var clearHistoryOnHome = false
+
+  private fun installTopBar(webView: WebView) {
+    val density = resources.displayMetrics.density
+    val height = (52 * density).toInt()
+
+    val bar = LinearLayout(this).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      setBackgroundColor(TOP_BAR_COLOR)
+      elevation = 4 * density
+      visibility = View.GONE
+      isClickable = true // não deixa o toque passar para a página
+    }
+    val back = ImageButton(this).apply {
+      setImageResource(R.drawable.workhub_ic_back)
+      val ripple = TypedValue()
+      theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+      setBackgroundResource(ripple.resourceId)
+      contentDescription = "Voltar ao início"
+      setOnClickListener { goHome(webView) }
+    }
+    bar.addView(back, LinearLayout.LayoutParams(height, height))
+    val title = TextView(this).apply {
+      setTextColor(Color.WHITE)
+      textSize = 18f
+      typeface = Typeface.DEFAULT_BOLD
+      maxLines = 1
+      ellipsize = android.text.TextUtils.TruncateAt.END
+      setPadding((4 * density).toInt(), 0, (16 * density).toInt(), 0)
+    }
+    bar.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    topBar = bar
+    topBarTitle = title
+    // O wry chama setContentView(webView) logo depois deste callback, o que apagaria a barra:
+    // ela entra no próximo ciclo, por cima da WebView.
+    webView.post {
+      val content = findViewById<ViewGroup>(android.R.id.content)
+      content.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height, Gravity.TOP))
+      updateTopBar(webView)
+    }
+  }
+
+  override fun onWebViewHistoryChanged(webView: WebView) {
+    super.onWebViewHistoryChanged(webView)
+    if (clearHistoryOnHome && isHomeUrl(webView.url)) {
+      // Na tela inicial, "voltar" do Android não deve retornar ao Teams/Outlook.
+      clearHistoryOnHome = false
+      webView.post { webView.clearHistory() }
+    }
+    updateTopBar(webView)
+  }
+
+  private fun goHome(webView: WebView) {
+    clearHistoryOnHome = true
+    webView.loadUrl(HOME_URL + "?home=1")
+  }
+
+  private fun isHomeUrl(url: String?): Boolean =
+    url == null || url.startsWith(HOME_URL) || url.startsWith("tauri://localhost") || url == "about:blank"
+
+  private fun updateTopBar(webView: WebView) {
+    val bar = topBar ?: return
+    val url = webView.url
+    val show = !isHomeUrl(url)
+    bar.visibility = if (show) View.VISIBLE else View.GONE
+    topBarTitle?.text = serviceTitle(url)
+
+    (webView.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+      val top = if (show) bar.layoutParams.height else 0
+      if (lp.topMargin != top) {
+        lp.topMargin = top
+        webView.layoutParams = lp
+      }
+    }
+
+    // Área da barra de status/navegação: escura junto com a barra; na tela inicial, a do tema.
+    val content = findViewById<View>(android.R.id.content)
+    val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+      Configuration.UI_MODE_NIGHT_YES
+    if (show) content.setBackgroundColor(TOP_BAR_COLOR) else content.background = null
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+      isAppearanceLightStatusBars = !show && !night
+      isAppearanceLightNavigationBars = !show && !night
+    }
+  }
+
+  private fun serviceTitle(url: String?): String {
+    val uri = url?.let { Uri.parse(it) } ?: return ""
+    val host = uri.host.orEmpty()
+    val path = uri.path.orEmpty()
+    return when {
+      host.startsWith("teams.") -> "Teams"
+      host.startsWith("outlook.") && path.startsWith("/calendar") -> "Agenda"
+      host.startsWith("outlook.") -> "E-mail"
+      host.startsWith("login.") -> "Entrar"
+      host.endsWith(".sharepoint.com") -> "SharePoint"
+      else -> host
+    }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    handleWidgetIntent(intent)
+  }
+
+  /** Toque no widget de agenda: abre a Agenda do Outlook (no dia do compromisso, se houver). */
+  private fun handleWidgetIntent(intent: Intent?) {
+    if (intent?.action != AgendaWidgetProvider.ACTION_OPEN_CALENDAR) return
+    val webView = mainWebView ?: return
+    val url = AgendaWidgetProvider.calendarUrl(intent.getStringExtra(AgendaWidgetProvider.EXTRA_DATE))
+    intent.action = Intent.ACTION_MAIN // não reabrir se a activity for recriada
+    // Na abertura do app, espera o Tauri começar a carregar a tela inicial e a substitui.
+    fun go(tries: Int) {
+      if (webView.url != null || tries >= 50) webView.loadUrl(url)
+      else webView.postDelayed({ go(tries + 1) }, 100)
+    }
+    go(0)
+  }
+
   override fun onPause() {
     super.onPause()
     // Garante que a sessão (login) seja gravada em disco.
@@ -390,6 +532,9 @@ class MainActivity : TauriActivity() {
   }
 
   companion object {
+    private const val HOME_URL = "http://tauri.localhost/"
+    private val TOP_BAR_COLOR = Color.rgb(0x20, 0x1F, 0x1E)
+
     /** Injetado só no Teams, SharePoint e Outlook (veja installSharePointDownloads). */
     private val SHAREPOINT_DOWNLOAD_JS = """
       (function () {

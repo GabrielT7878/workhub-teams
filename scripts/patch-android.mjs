@@ -79,3 +79,85 @@ if (source) {
   fs.copyFileSync(source, genProps);
   console.log("✔ keystore.properties copiado de", path.relative(root, source) || source);
 }
+
+// 4) Ícone do app: o `tauri android init` deixa o ícone padrão do Tauri; copia o gerado por
+// `npm run icons` (src-tauri/icons/android, com a margem do ícone adaptativo).
+function copyBinaryTree(src, dst) {
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name), d = path.join(dst, entry.name);
+    if (entry.isDirectory()) { fs.mkdirSync(d, { recursive: true }); copyBinaryTree(s, d); }
+    else fs.copyFileSync(s, d);
+  }
+}
+copyBinaryTree(path.join(root, "src-tauri/icons/android"), path.join(appDir, "res"));
+console.log("✔ Ícone do app copiado de src-tauri/icons/android");
+
+// 5) Widget de agenda (calendário publicado do Outlook, .ics).
+const pkg = pkgLine.replace(/^package\s+/, "").trim();
+const activityDir = path.dirname(activityPath);
+const widgetSrc = path.join(root, "android-overrides/widget");
+for (const name of fs.readdirSync(widgetSrc).filter((n) => n.endsWith(".kt"))) {
+  const code = fs.readFileSync(path.join(widgetSrc, name), "utf8").replace(/^package .+$/m, pkgLine);
+  fs.writeFileSync(path.join(activityDir, name), code);
+}
+// Testes de unidade do leitor de .ics (rodam na JVM: ./gradlew :app:testUniversalDebugUnitTest).
+const testSrc = path.join(root, "android-overrides/test");
+if (fs.existsSync(testSrc)) {
+  const testDir = path.join(root, "src-tauri/gen/android/app/src/test/java", ...pkg.split("."));
+  fs.mkdirSync(testDir, { recursive: true });
+  for (const name of fs.readdirSync(testSrc).filter((n) => n.endsWith(".kt"))) {
+    const code = fs.readFileSync(path.join(testSrc, name), "utf8").replace(/^package .+$/m, pkgLine);
+    fs.writeFileSync(path.join(testDir, name), code);
+  }
+}
+// Recursos (layouts, textos, cores, ícones). __PACKAGE__ vira o pacote do app.
+function copyTree(src, dst) {
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name), d = path.join(dst, entry.name);
+    if (entry.isDirectory()) { fs.mkdirSync(d, { recursive: true }); copyTree(s, d); }
+    else fs.writeFileSync(d, fs.readFileSync(s, "utf8").replaceAll("__PACKAGE__", pkg));
+  }
+}
+copyTree(path.join(root, "android-overrides/res"), path.join(appDir, "res"));
+
+manifest = fs.readFileSync(manifestPath, "utf8");
+if (!manifest.includes("AgendaWidgetProvider")) {
+  const widgetManifest = `
+        <!-- Widget de agenda -->
+        <receiver
+            android:name=".AgendaWidgetProvider"
+            android:exported="false"
+            android:label="@string/agenda_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/agenda_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".AgendaConfigActivity"
+            android:exported="true"
+            android:label="@string/agenda_config_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+`;
+  manifest = manifest.replace(/(\s*)<\/application>/, (m) => widgetManifest + m);
+  fs.writeFileSync(manifestPath, manifest);
+}
+console.log("✔ Widget de agenda: código, recursos e AndroidManifest.xml");
+
+gradle = fs.readFileSync(gradlePath, "utf8");
+if (!gradle.includes("androidx.work:work-runtime")) {
+  // java.time no Android 7 (minSdk 24) precisa do desugaring.
+  gradle = gradle.replace(/compileOptions \{/, (m) => m + "\n        isCoreLibraryDesugaringEnabled = true");
+  gradle = gradle.replace(/^dependencies \{/m, (m) => m + `
+    implementation("androidx.work:work-runtime:2.11.2")
+    implementation("androidx.core:core-remoteviews:1.1.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")`);
+  fs.writeFileSync(gradlePath, gradle);
+  console.log("✔ build.gradle.kts: dependências do widget");
+}

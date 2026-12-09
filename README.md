@@ -4,12 +4,28 @@ App Android leve que abre o **Microsoft Teams** e o **Outlook (E-mail e Agenda)*
 corporativa Microsoft 365, usando as versões web oficiais dentro de uma WebView.
 
 - Tela inicial com Teams, E-mail e Agenda (opção de abrir direto no último usado).
+- Barra escura no topo do Teams/E-mail/Agenda com botão ← que volta direto à tela inicial.
 - Aba lateral **⋮** (arrastável) sobre as páginas da Microsoft para trocar de serviço, recarregar ou voltar ao início.
 - Login corporativo (Azure AD / SSO / MFA) salvo no aparelho.
 - User-agent de desktop para o Teams web não bloquear o acesso ("baixe o app").
 - Câmera e microfone em reuniões, envio de arquivos, downloads (inclusive arquivos do Teams/SharePoint) para *Downloads*.
 - Links externos (fora da Microsoft, inclusive Safe Links) abrem no navegador do sistema.
 - Botão "voltar" do Android navega no histórico da página.
+- **Widget de agenda** na tela inicial com os próximos compromissos (veja abaixo).
+
+## Widget de agenda
+
+Mostra os compromissos dos próximos 14 dias lendo o **calendário publicado** do Outlook (link `.ics`).
+
+1. No Outlook web: *Configurações → Calendário → Calendários compartilhados → Publicar um calendário*.
+   Escolha o calendário e a permissão "Pode exibir todos os detalhes" (ou "títulos e locais") e copie o **link ICS**.
+   Se a opção não aparecer, a empresa desativou a publicação de calendários.
+2. Na tela inicial do Android, adicione o widget **Agenda** do WorkHub e cole o link (aceita `webcal://`).
+
+Atualiza a cada ~30 min e pelo botão ↻; tocar num compromisso abre a Agenda no dia dele.
+O link fica só no aparelho, mas quem tiver o link vê sua agenda: não o compartilhe.
+O código fica em `android-overrides/widget/` e `android-overrides/res/` (copiados pelo `patch-android.mjs`);
+os testes do leitor de `.ics` rodam com `cd src-tauri/gen/android && ./gradlew :app:testUniversalDebugUnitTest`.
 
 ## Pré-requisitos (Fedora)
 
