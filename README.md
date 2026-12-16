@@ -16,6 +16,8 @@
 &nbsp;&nbsp;
 <img src="docs/screenshots/inicio-escuro.png" width="280" alt="Tela inicial, tema escuro" />
 
+**[⬇ Baixar o APK](https://github.com/GabrielT7878/workhub-teams/releases/latest/download/WorkHub.apk)** · [Site do projeto](https://gabrielt7878.github.io/workhub-teams/)
+
 </div>
 
 O WorkHub abre o **Teams** e o **Outlook (E-mail e Agenda)** da sua conta corporativa Microsoft 365
