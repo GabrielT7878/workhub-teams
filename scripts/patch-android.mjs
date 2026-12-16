@@ -70,7 +70,7 @@ if (!gradle.includes('signingConfigs {')) {
   fs.writeFileSync(gradlePath, gradle);
   console.log("✔ build.gradle.kts: assinatura de release configurada");
 }
-// Prefere a chave versionada em keys/; senão usa a de ~/.android-keys.
+// Prefere a chave local em keys/ (fora do git); senão usa a de ~/.android-keys.
 const repoProps = path.join(root, "keys/keystore.properties");
 const homeProps = path.join(os.homedir(), ".android-keys/workhub-keystore.properties");
 const genProps = path.join(root, "src-tauri/gen/android/keystore.properties");

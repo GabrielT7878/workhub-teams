@@ -1,7 +1,29 @@
-# WorkHub: Teams + Outlook corporativo no Android (Tauri 2)
+<div align="center">
 
-App Android leve que abre o **Microsoft Teams** e o **Outlook (E-mail e Agenda)** da sua conta
-corporativa Microsoft 365, usando as versões web oficiais dentro de uma WebView.
+<img src="app-icon.png" width="96" alt="Ícone do WorkHub" />
+
+# WorkHub Teams
+
+**Microsoft Teams e Outlook corporativo num app Android leve, feito com [Tauri 2](https://tauri.app).**
+
+![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
+![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
+
+<img src="docs/screenshots/inicio-claro.png" width="280" alt="Tela inicial, tema claro" />
+&nbsp;&nbsp;
+<img src="docs/screenshots/inicio-escuro.png" width="280" alt="Tela inicial, tema escuro" />
+
+</div>
+
+O WorkHub abre o **Teams** e o **Outlook (E-mail e Agenda)** da sua conta corporativa Microsoft 365
+usando as versões web oficiais dentro de uma WebView, com os ajustes que faltam para elas
+funcionarem bem no celular.
+
+> Projeto pessoal, sem relação com a Microsoft. Teams e Outlook são marcas da Microsoft.
+
+## Recursos
 
 - Tela inicial com Teams, E-mail e Agenda (opção de abrir direto no último usado).
 - Barra escura no topo do Teams/E-mail/Agenda com botão ← que volta direto à tela inicial.
@@ -65,10 +87,25 @@ npm run android:build -- --target aarch64 --target armv7
 # -> src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
 ```
 
-A chave de assinatura e a senha ficam versionadas em `keys/` (repositório privado).
-O `scripts/patch-android.mjs` configura a assinatura no Gradle e copia `keys/keystore.properties`
-para `src-tauri/gen/android/`. **Não torne este repositório público**: quem tiver a chave e a senha
-pode assinar APKs aceitos como atualização do app.
+A chave de assinatura **não** fica no repositório. Para assinar seus próprios APKs, crie uma chave:
+
+```bash
+mkdir -p keys
+keytool -genkeypair -v -keystore keys/workhub-release.jks -alias workhub \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+e o arquivo `keys/keystore.properties` (os dois estão no `.gitignore`):
+
+```properties
+password=SUA_SENHA
+keyAlias=workhub
+storeFile=../../../../keys/workhub-release.jks
+```
+
+O `scripts/patch-android.mjs` configura a assinatura no Gradle e copia esse arquivo para
+`src-tauri/gen/android/` (também aceita `~/.android-keys/workhub-keystore.properties`).
+Sem a chave, o build de release sai sem assinatura.
 
 A cada nova versão, aumente `version` em `src-tauri/tauri.conf.json` (vira o `versionCode` do Android).
 
