@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Quadrado do Teams -->
+  <rect x="6" y="6" width="184" height="184" rx="18" fill="#4b53bc"/>
+  <path d="M44 48 H152 V78 H114 V160 H82 V78 H44 Z" fill="#f9f9f9"/>
+  <!-- Celular (contorno branco por baixo) -->
+  <rect x="130" y="84" width="112" height="166" rx="24" fill="#ffffff"/>
+  <rect x="140" y="94" width="92" height="146" rx="16" fill="#2c2f6b"/>
+  <rect x="149" y="111" width="74" height="104" rx="5" fill="#e8e9fb"/>
+  <rect x="172" y="101" width="28" height="4" rx="2" fill="#5a5ea8"/>
+  <!-- Conteúdo da tela: conversa -->
+  <rect x="156" y="122" width="44" height="14" rx="7" fill="#4b53bc"/>
+  <rect x="172" y="142" width="44" height="14" rx="7" fill="#9ea2e0"/>
+  <rect x="156" y="162" width="36" height="14" rx="7" fill="#4b53bc"/>
+  <rect x="156" y="190" width="60" height="16" rx="8" fill="#ffffff" stroke="#c5c7ee" stroke-width="2"/>
+  <circle cx="186" cy="228" r="5" fill="#5a5ea8"/>
+</svg>

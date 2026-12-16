@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "tauri": "tauri",
-    "icons": "tauri icon app-icon.json -o src-tauri/icons && node scripts/patch-android.mjs",
+    "icons": "tauri icon app-icon.json -o src-tauri/icons && if [ -d src-tauri/gen/android ]; then cp -r src-tauri/gen/android/app/src/main/res/mipmap-* src-tauri/icons/android/; fi && node scripts/patch-android.mjs",
     "android:init": "tauri android init && node scripts/patch-android.mjs",
     "android:patch": "node scripts/patch-android.mjs",
     "android:dev": "tauri android dev",
