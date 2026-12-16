@@ -10,6 +10,7 @@
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
 
 <img src="docs/screenshots/inicio-claro.png" width="280" alt="Tela inicial, tema claro" />
 &nbsp;&nbsp;
@@ -146,3 +147,7 @@ Para testar no PC (Linux): `npm run desktop:dev`.
 - **Acesso condicional / Intune**: se a empresa exige dispositivo gerenciado ou "app aprovado",
   o login pode ser bloqueado pela política. Isso é decidido pelo TI da empresa, não pelo app.
 - O Teams web em tela de celular tem layout de desktop compacto; use o zoom (pinça) se precisar.
+
+## Licença
+
+[MIT](LICENSE).
